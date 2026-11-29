@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="페이지를 찾을 수 없습니다">
+	<section class="container not-found">
+		<p class="code">404</p>
+		<h1>페이지를 찾을 수 없습니다</h1>
+		<p class="hint">주소가 바뀌었거나 삭제된 글일 수 있습니다.</p>
+		<a class="home" href="/">홈으로 돌아가기</a>
+	</section>
+</BaseLayout>
+
+<style>
+	.not-found {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding-top: 6rem;
+		text-align: center;
+	}
+
+	.code {
+		margin: 0;
+		color: var(--accent-text);
+		font-family: var(--font-mono);
+		font-size: 5rem;
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	h1 {
+		margin: 1.5rem 0 0;
+		font-size: 1.75rem;
+		font-weight: 800;
+		word-break: keep-all;
+	}
+
+	.hint {
+		margin: 0.5rem 0 0;
+		color: var(--text-2);
+	}
+
+	.home {
+		display: inline-flex;
+		align-items: center;
+		height: 2.5rem;
+		margin-top: 2rem;
+		padding: 0 1.25rem;
+		border-radius: 1.25rem;
+		background: var(--button-bg);
+		color: var(--button-text);
+		font-weight: 700;
+		transition: opacity 0.15s;
+	}
+
+	.home:hover {
+		opacity: 0.8;
+	}
+</style>

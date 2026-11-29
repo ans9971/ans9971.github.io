@@ -1,0 +1,69 @@
+---
+interface Props {
+	active: 'posts' | 'about';
+}
+
+const { active } = Astro.props;
+
+const TABS = [
+	{ id: 'posts', label: '글', href: '/' },
+	{ id: 'about', label: '소개', href: '/about/' },
+] as const;
+---
+
+<nav class="tabs" aria-label="블로그 메뉴">
+	{
+		TABS.map((tab) => (
+			<a
+				class:list={['tab', { active: tab.id === active }]}
+				href={tab.href}
+				aria-current={tab.id === active ? 'page' : undefined}
+			>
+				{tab.label}
+			</a>
+		))
+	}
+</nav>
+
+<style>
+	.tabs {
+		display: flex;
+		justify-content: center;
+		margin-top: 3rem;
+	}
+
+	.tab {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 8rem;
+		height: 3rem;
+		border-bottom: 2px solid transparent;
+		color: var(--text-2);
+		font-size: 1.25rem;
+		transition: color 0.15s;
+	}
+
+	.tab:hover {
+		color: var(--text-1);
+	}
+
+	.tab.active {
+		border-bottom-color: var(--accent);
+		color: var(--accent-text);
+		font-weight: 700;
+	}
+
+	@media (max-width: 48rem) {
+		.tabs {
+			margin-top: 1.5rem;
+		}
+
+		.tab {
+			flex: 1;
+			width: auto;
+			height: 2.75rem;
+			font-size: 1rem;
+		}
+	}
+</style>

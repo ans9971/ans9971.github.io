@@ -1,0 +1,54 @@
+---
+import PostCard from './PostCard.astro';
+import type { Post } from '../lib/posts';
+
+interface Props {
+	posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+{
+	posts.length > 0 ? (
+		<ul class="grid">
+			{posts.map((post) => (
+				<li>
+					<PostCard post={post} />
+				</li>
+			))}
+		</ul>
+	) : (
+		<p class="empty">아직 작성된 글이 없습니다.</p>
+	)
+}
+
+<style>
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
+		gap: 2rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* Stretch each card to the row height so footers line up. */
+	.grid > li {
+		display: flex;
+		min-width: 0;
+	}
+
+	.empty {
+		margin: 4rem 0;
+		color: var(--text-3);
+		font-size: 1.125rem;
+		text-align: center;
+	}
+
+	@media (max-width: 48rem) {
+		.grid {
+			gap: 1rem;
+		}
+	}
+</style>

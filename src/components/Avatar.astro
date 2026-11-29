@@ -1,0 +1,58 @@
+---
+import { PROFILE } from '../config';
+
+interface Props {
+	size: number;
+	/** Hide the image from assistive tech when the name is already rendered next to it. */
+	decorative?: boolean;
+}
+
+const { size, decorative = false } = Astro.props;
+const initial = PROFILE.name.trim().charAt(0).toUpperCase() || '?';
+---
+
+<span class="avatar" style={`--avatar-size: ${size}px`}>
+	<span aria-hidden="true">{initial}</span>
+	{
+		PROFILE.avatar && (
+			<img
+				src={PROFILE.avatar}
+				alt={decorative ? '' : `${PROFILE.name} 프로필 이미지`}
+				width={size}
+				height={size}
+				loading="lazy"
+				decoding="async"
+				onerror="this.remove()"
+			/>
+		)
+	}
+</span>
+
+<style>
+	/* The initial sits underneath the image, so it shows through if the image is missing or fails to load. */
+	.avatar {
+		position: relative;
+		display: inline-flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		width: var(--avatar-size);
+		height: var(--avatar-size);
+		border-radius: 50%;
+		overflow: hidden;
+		background: var(--brand-gradient);
+		color: #ffffff;
+		font-size: calc(var(--avatar-size) * 0.45);
+		font-weight: 700;
+		line-height: 1;
+		user-select: none;
+	}
+
+	.avatar img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+</style>

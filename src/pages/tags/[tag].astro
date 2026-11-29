@@ -1,0 +1,73 @@
+---
+import PostGrid from '../../components/PostGrid.astro';
+import Profile from '../../components/Profile.astro';
+import Tabs from '../../components/Tabs.astro';
+import TagList from '../../components/TagList.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { type Post, type TagInfo, collectTags, getPosts, postsByTag } from '../../lib/posts';
+
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	const tags = collectTags(posts);
+	return tags.map((tag) => ({
+		params: { tag: tag.slug },
+		props: { tag, tags, total: posts.length, posts: postsByTag(posts, tag.slug) },
+	}));
+}
+
+interface Props {
+	tag: TagInfo;
+	tags: TagInfo[];
+	total: number;
+	posts: Post[];
+}
+
+const { tag, tags, total, posts } = Astro.props;
+---
+
+<BaseLayout title={`#${tag.label}`} description={`'${tag.label}' 태그가 달린 글 ${tag.count}개`}>
+	<Profile />
+	<Tabs active="posts" />
+	<section class="container posts">
+		<TagList tags={tags} total={total} activeSlug={tag.slug} />
+		<div class="heading">
+			<h2># {tag.label}</h2>
+			<p>총 {tag.count}개의 포스트</p>
+		</div>
+		<PostGrid posts={posts} />
+	</section>
+</BaseLayout>
+
+<style>
+	.posts {
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+		margin-top: 2.5rem;
+	}
+
+	.heading h2 {
+		margin: 0;
+		font-size: 2rem;
+		font-weight: 800;
+		line-height: 1.4;
+		word-break: keep-all;
+	}
+
+	.heading p {
+		margin: 0.25rem 0 0;
+		color: var(--text-3);
+		font-size: 1rem;
+	}
+
+	@media (max-width: 48rem) {
+		.posts {
+			gap: 1.25rem;
+			margin-top: 1.5rem;
+		}
+
+		.heading h2 {
+			font-size: 1.5rem;
+		}
+	}
+</style>

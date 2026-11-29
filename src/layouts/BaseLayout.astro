@@ -1,0 +1,71 @@
+---
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE, THEME_STORAGE_KEY } from '../config';
+
+interface Props {
+	/** Page name shown before the site title. Omit on the home page. */
+	title?: string;
+	description?: string;
+	/** Use the plain reading surface instead of the gray backdrop behind cards. */
+	plain?: boolean;
+	ogType?: 'website' | 'article';
+	/** Social preview image: a path under `public/` or an absolute URL. */
+	image?: string;
+}
+
+const {
+	title,
+	description = SITE.description,
+	plain = false,
+	ogType = 'website',
+	image,
+} = Astro.props;
+
+const pageTitle = title ? `${title} | ${SITE.title}` : SITE.title;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const imageURL = image ? new URL(image, Astro.site) : undefined;
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="generator" content={Astro.generator} />
+		<link rel="canonical" href={canonicalURL} />
+
+		<title>{pageTitle}</title>
+		<meta name="description" content={description} />
+
+		<meta property="og:type" content={ogType} />
+		<meta property="og:site_name" content={SITE.title} />
+		<meta property="og:url" content={canonicalURL} />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={description} />
+		{imageURL && <meta property="og:image" content={imageURL} />}
+		<meta name="twitter:card" content={imageURL ? 'summary_large_image' : 'summary'} />
+
+		{/* Runs before first paint so the saved (or system) theme applies without a flash. */}
+		<script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY }}>
+			let stored = null;
+			try {
+				stored = localStorage.getItem(storageKey);
+			} catch {
+				// Storage can be blocked; fall back to the system preference below.
+			}
+			const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+			const theme = stored === 'light' || stored === 'dark' ? stored : prefersDark ? 'dark' : 'light';
+			document.documentElement.dataset.theme = theme;
+		</script>
+	</head>
+	<body class:list={{ plain }}>
+		<Header />
+		<main>
+			<slot />
+		</main>
+		<Footer />
+	</body>
+</html>

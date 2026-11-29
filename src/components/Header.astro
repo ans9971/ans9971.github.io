@@ -1,0 +1,132 @@
+---
+import Icon from './Icon.astro';
+import { PROFILE, SITE } from '../config';
+
+const github = PROFILE.links.find((link) => link.icon === 'github');
+---
+
+<header class="site-header">
+	<div class="container inner">
+		<a class="logo" href="/">{SITE.title}</a>
+		<div class="actions">
+			<button
+				id="theme-toggle"
+				class="icon-button"
+				type="button"
+				aria-label="라이트/다크 테마 전환"
+				title="테마 전환"
+			>
+				<span class="when-light"><Icon name="moon" size={22} /></span>
+				<span class="when-dark"><Icon name="sun" size={22} /></span>
+			</button>
+			{
+				github && (
+					<a class="pill-button" href={github.href} target="_blank" rel="noopener noreferrer">
+						{github.label}
+					</a>
+				)
+			}
+		</div>
+	</div>
+</header>
+
+<script>
+	import { THEME_STORAGE_KEY } from '../config';
+
+	const toggle = document.getElementById('theme-toggle');
+	toggle?.addEventListener('click', () => {
+		const root = document.documentElement;
+		const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+		root.dataset.theme = next;
+		try {
+			localStorage.setItem(THEME_STORAGE_KEY, next);
+		} catch {
+			// Storage can be blocked (private mode, site data disabled).
+			// The theme still applies to this page view; it just is not remembered.
+		}
+	});
+</script>
+
+<style>
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		height: var(--header-height);
+		background: var(--body-bg);
+	}
+
+	.inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 100%;
+	}
+
+	.logo {
+		color: var(--text-1);
+		font-family: var(--font-mono);
+		font-size: 1.3125rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+	}
+
+	.actions {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.icon-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		padding: 0;
+		border: none;
+		border-radius: 50%;
+		background: transparent;
+		color: var(--text-1);
+		cursor: pointer;
+		transition: background-color 0.15s;
+	}
+
+	.icon-button:hover {
+		background: var(--bg-subtle);
+	}
+
+	/* Show the icon for the theme the button switches to. */
+	.when-light {
+		display: inline-flex;
+	}
+
+	.when-dark {
+		display: none;
+	}
+
+	:global(html[data-theme='dark']) .when-light {
+		display: none;
+	}
+
+	:global(html[data-theme='dark']) .when-dark {
+		display: inline-flex;
+	}
+
+	.pill-button {
+		display: inline-flex;
+		align-items: center;
+		height: 2rem;
+		padding: 0 1rem;
+		border-radius: 1rem;
+		background: var(--button-bg);
+		color: var(--button-text);
+		font-size: 1rem;
+		font-weight: 700;
+		transition: opacity 0.15s;
+	}
+
+	.pill-button:hover {
+		opacity: 0.8;
+	}
+</style>

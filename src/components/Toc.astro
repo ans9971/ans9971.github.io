@@ -1,0 +1,114 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+	headings: MarkdownHeading[];
+}
+
+// Deeper headings would make the side rail too noisy.
+const MAX_DEPTH = 3;
+
+const items = Astro.props.headings.filter((heading) => heading.depth <= MAX_DEPTH);
+// Indent relative to the shallowest heading in use, since posts usually start at h2.
+const minDepth = items.reduce((min, heading) => Math.min(min, heading.depth), MAX_DEPTH);
+---
+
+{
+	items.length > 0 && (
+		<nav class="toc" aria-label="목차">
+			<ul>
+				{items.map((heading) => (
+					<li style={`--indent: ${heading.depth - minDepth}`}>
+						<a href={`#${heading.slug}`} data-toc-target={heading.slug}>
+							{heading.text}
+						</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+	)
+}
+
+<script>
+	// Highlights the entry for the section currently at the top of the viewport.
+	const ACTIVE_OFFSET_PX = 96; // sticky header height plus breathing room
+
+	const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[data-toc-target]'));
+	const sections = links.flatMap((link) => {
+		const heading = document.getElementById(link.dataset.tocTarget ?? '');
+		return heading ? [{ link, heading }] : [];
+	});
+
+	if (sections.length > 0) {
+		const update = () => {
+			let current: HTMLAnchorElement | undefined;
+			for (const { link, heading } of sections) {
+				if (heading.getBoundingClientRect().top > ACTIVE_OFFSET_PX) break;
+				current = link;
+			}
+			for (const { link } of sections) {
+				link.classList.toggle('active', link === current);
+			}
+		};
+
+		let scheduled = false;
+		window.addEventListener(
+			'scroll',
+			() => {
+				if (scheduled) return;
+				scheduled = true;
+				requestAnimationFrame(() => {
+					scheduled = false;
+					update();
+				});
+			},
+			{ passive: true },
+		);
+		update();
+	}
+</script>
+
+<style>
+	.toc {
+		max-height: calc(100vh - var(--header-height) - 4rem);
+		padding: 0.25rem 0.75rem;
+		border-left: 2px solid var(--border);
+		overflow-y: auto;
+		color: var(--text-3);
+		font-size: 0.875rem;
+		line-height: 1.5;
+	}
+
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		padding-left: calc(var(--indent) * 0.75rem);
+	}
+
+	li + li {
+		margin-top: 0.25rem;
+	}
+
+	a {
+		display: block;
+		transform-origin: left center;
+		transition:
+			color 0.125s ease-in,
+			transform 0.125s ease-in;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+	}
+
+	a:hover {
+		color: var(--text-1);
+	}
+
+	a.active {
+		color: var(--text-1);
+		transform: scale(1.05);
+	}
+</style>

@@ -1,0 +1,123 @@
+---
+import Avatar from './Avatar.astro';
+import SocialLinks from './SocialLinks.astro';
+import { PROFILE } from '../config';
+
+interface Props {
+	/** `page`: top of a listing page, owns the page heading. `card`: author box under a post. */
+	variant?: 'page' | 'card';
+}
+
+const { variant = 'page' } = Astro.props;
+---
+
+<section class:list={['profile', variant]}>
+	<div class="top">
+		<Avatar size={128} />
+		<div class="info">
+			{
+				variant === 'page' ? (
+					<h1 class="name">{PROFILE.name}</h1>
+				) : (
+					<a class="name" href="/">
+						{PROFILE.name}
+					</a>
+				)
+			}
+			<p class="bio">{PROFILE.bio}</p>
+		</div>
+	</div>
+	{
+		PROFILE.links.length > 0 && (
+			<Fragment>
+				<div class="divider" />
+				<SocialLinks />
+			</Fragment>
+		)
+	}
+</section>
+
+<style>
+	.profile {
+		width: 100%;
+		max-width: var(--content-width);
+		margin-inline: auto;
+		padding-inline: 1rem;
+	}
+
+	.profile.page {
+		padding-top: 3.5rem;
+	}
+
+	/* The card variant sits inside an already padded column. */
+	.profile.card {
+		padding-inline: 0;
+	}
+
+	.top {
+		display: flex;
+		align-items: center;
+		gap: 1.5rem;
+	}
+
+	.info {
+		min-width: 0;
+	}
+
+	.name {
+		display: block;
+		margin: 0;
+		color: var(--text-1);
+		font-size: 1.5rem;
+		font-weight: 700;
+		line-height: 1.5;
+	}
+
+	a.name:hover {
+		text-decoration: underline;
+	}
+
+	.bio {
+		margin: 0.25rem 0 0;
+		color: var(--text-2);
+		font-size: 1.125rem;
+		line-height: 1.5;
+		word-break: keep-all;
+		overflow-wrap: break-word;
+	}
+
+	.divider {
+		height: 1px;
+		margin: 2rem 0 1.5rem;
+		background: var(--border);
+	}
+
+	@media (max-width: 48rem) {
+		.profile.page {
+			padding-top: 2rem;
+		}
+
+		.top {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 1rem;
+		}
+
+		/* Avatar sets its size inline, so shrinking it here needs !important. */
+		.top :global(.avatar) {
+			--avatar-size: 5rem !important;
+		}
+
+		.name {
+			font-size: 1.25rem;
+		}
+
+		.bio {
+			font-size: 1rem;
+		}
+
+		.divider {
+			margin: 1.5rem 0 1rem;
+		}
+	}
+</style>

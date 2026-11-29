@@ -1,0 +1,296 @@
+---
+import { render } from 'astro:content';
+import Icon from '../../components/Icon.astro';
+import Profile from '../../components/Profile.astro';
+import Toc from '../../components/Toc.astro';
+import { PROFILE } from '../../config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { type Post, formatDate, getPosts, postTags, postUrl, tagUrl } from '../../lib/posts';
+
+export async function getStaticPaths() {
+	const posts = await getPosts();
+	return posts.map((post, index) => ({
+		params: { slug: post.id },
+		props: {
+			post,
+			// Posts are sorted newest first, so the older neighbour sits at index + 1.
+			older: posts[index + 1],
+			newer: posts[index - 1],
+		},
+	}));
+}
+
+interface Props {
+	post: Post;
+	older?: Post;
+	newer?: Post;
+}
+
+const { post, older, newer } = Astro.props;
+const { title, description, pubDate, updatedDate, thumbnail } = post.data;
+const tags = postTags(post);
+const { Content, headings } = await render(post);
+---
+
+<BaseLayout title={title} description={description} ogType="article" image={thumbnail} plain>
+	<article class="container-narrow post">
+		<header class="head">
+			<h1>{title}</h1>
+			<div class="meta">
+				<span class="author">{PROFILE.name}</span>
+				<span aria-hidden="true">&middot;</span>
+				<time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+				{
+					updatedDate && (
+						<Fragment>
+							<span aria-hidden="true">&middot;</span>
+							<span>
+								수정 <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
+							</span>
+						</Fragment>
+					)
+				}
+			</div>
+			{
+				tags.length > 0 && (
+					<ul class="tags">
+						{tags.map((tag) => (
+							<li>
+								<a class="chip" href={tagUrl(tag.slug)}>
+									{tag.label}
+								</a>
+							</li>
+						))}
+					</ul>
+				)
+			}
+		</header>
+
+		<div class="content">
+			<div class="toc-rail">
+				<div class="toc-sticky">
+					<Toc headings={headings} />
+				</div>
+			</div>
+			{thumbnail && <img class="thumbnail" src={thumbnail} alt="" />}
+			<div class="prose">
+				<Content />
+			</div>
+		</div>
+
+		<footer class="foot">
+			<Profile variant="card" />
+			{
+				(older || newer) && (
+					<nav class="neighbors" aria-label="이전/다음 포스트">
+						{older ? (
+							<a class="neighbor" href={postUrl(older)}>
+								<span class="arrow">
+									<Icon name="arrow-left" size={20} />
+								</span>
+								<span class="label">
+									<span class="direction">이전 포스트</span>
+									<span class="neighbor-title">{older.data.title}</span>
+								</span>
+							</a>
+						) : (
+							<span />
+						)}
+						{newer && (
+							<a class="neighbor next" href={postUrl(newer)}>
+								<span class="arrow">
+									<Icon name="arrow-right" size={20} />
+								</span>
+								<span class="label">
+									<span class="direction">다음 포스트</span>
+									<span class="neighbor-title">{newer.data.title}</span>
+								</span>
+							</a>
+						)}
+					</nav>
+				)
+			}
+		</footer>
+	</article>
+</BaseLayout>
+
+<style>
+	.post {
+		padding-top: 4rem;
+	}
+
+	.head h1 {
+		margin: 0 0 2rem;
+		font-size: 3rem;
+		font-weight: 800;
+		line-height: 1.4;
+		letter-spacing: -0.004em;
+		word-break: keep-all;
+		overflow-wrap: break-word;
+	}
+
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		color: var(--text-2);
+		font-size: 1rem;
+	}
+
+	.author {
+		color: var(--text-1);
+		font-weight: 700;
+	}
+
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.875rem;
+		margin: 1rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.content {
+		position: relative;
+		margin-top: 4rem;
+	}
+
+	/* The table of contents hangs in the right margin and only appears when there is room for it. */
+	.toc-rail {
+		display: none;
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 100%;
+		width: 13rem;
+		margin-left: 3rem;
+	}
+
+	.toc-sticky {
+		position: sticky;
+		top: calc(var(--header-height) + 2rem);
+	}
+
+	@media (min-width: 84rem) {
+		.toc-rail {
+			display: block;
+		}
+	}
+
+	.thumbnail {
+		display: block;
+		width: 100%;
+		height: auto;
+		margin-bottom: 3rem;
+		border-radius: 4px;
+	}
+
+	.foot {
+		margin-top: 8rem;
+	}
+
+	.neighbors {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 2rem;
+		margin-top: 3rem;
+	}
+
+	.neighbor {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		min-width: 0;
+		height: 4rem;
+		padding: 0 1rem;
+		border-radius: 4px;
+		background: var(--bg-subtle);
+	}
+
+	.neighbor.next {
+		flex-direction: row-reverse;
+		text-align: right;
+	}
+
+	.arrow {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		border: 1px solid var(--accent);
+		border-radius: 50%;
+		color: var(--accent-text);
+		transition: transform 0.2s;
+	}
+
+	@media (hover: hover) {
+		.neighbor:hover .arrow {
+			transform: translateX(-4px);
+		}
+
+		.neighbor.next:hover .arrow {
+			transform: translateX(4px);
+		}
+	}
+
+	.label {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-width: 0;
+		line-height: 1.4;
+	}
+
+	.direction {
+		color: var(--text-2);
+		font-size: 0.75rem;
+		font-weight: 700;
+	}
+
+	.neighbor-title {
+		overflow: hidden;
+		color: var(--text-1);
+		font-size: 1.125rem;
+		font-weight: 700;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	@media (max-width: 48rem) {
+		.post {
+			padding-top: 2rem;
+		}
+
+		.head h1 {
+			margin-bottom: 1rem;
+			font-size: 2.25rem;
+			line-height: 1.3;
+		}
+
+		.meta {
+			font-size: 0.875rem;
+		}
+
+		.content {
+			margin-top: 2.5rem;
+		}
+
+		.foot {
+			margin-top: 5rem;
+		}
+
+		.neighbors {
+			grid-template-columns: 1fr;
+			gap: 1rem;
+			margin-top: 2rem;
+		}
+
+		/* Stacked boxes would otherwise leave an empty slot when there is no older post. */
+		.neighbors > span {
+			display: none;
+		}
+	}
+</style>

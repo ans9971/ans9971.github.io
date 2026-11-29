@@ -1,0 +1,60 @@
+---
+import { type TagInfo, tagUrl } from '../lib/posts';
+
+interface Props {
+	tags: TagInfo[];
+	/** Number of posts across all tags, shown on the "all" chip. */
+	total: number;
+	/** Slug of the tag being viewed. Leave unset on the unfiltered list. */
+	activeSlug?: string;
+}
+
+const { tags, total, activeSlug } = Astro.props;
+---
+
+{
+	tags.length > 0 && (
+		<nav class="tag-list" aria-label="태그 목록">
+			<ul>
+				<li>
+					<a class:list={['chip', { active: activeSlug === undefined }]} href="/">
+						전체보기 <span class="count">({total})</span>
+					</a>
+				</li>
+				{tags.map((tag) => (
+					<li>
+						<a class:list={['chip', { active: tag.slug === activeSlug }]} href={tagUrl(tag.slug)}>
+							{tag.label} <span class="count">({tag.count})</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+	)
+}
+
+<style>
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* On narrow screens the chips scroll sideways in one row instead of stacking. */
+	@media (max-width: 48rem) {
+		.tag-list {
+			margin-inline: -1rem;
+		}
+
+		ul {
+			flex-wrap: nowrap;
+			gap: 0.5rem;
+			padding-inline: 1rem;
+			overflow-x: auto;
+			scrollbar-width: none;
+		}
+	}
+</style>

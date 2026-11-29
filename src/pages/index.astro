@@ -1,0 +1,36 @@
+---
+import PostGrid from '../components/PostGrid.astro';
+import Profile from '../components/Profile.astro';
+import Tabs from '../components/Tabs.astro';
+import TagList from '../components/TagList.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { collectTags, getPosts } from '../lib/posts';
+
+const posts = await getPosts();
+const tags = collectTags(posts);
+---
+
+<BaseLayout>
+	<Profile />
+	<Tabs active="posts" />
+	<section class="container posts">
+		<TagList tags={tags} total={posts.length} />
+		<PostGrid posts={posts} />
+	</section>
+</BaseLayout>
+
+<style>
+	.posts {
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+		margin-top: 2.5rem;
+	}
+
+	@media (max-width: 48rem) {
+		.posts {
+			gap: 1.25rem;
+			margin-top: 1.5rem;
+		}
+	}
+</style>

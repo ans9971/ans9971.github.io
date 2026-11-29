@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+import { PROFILE } from '../config';
+
+interface Props {
+	size?: number;
+}
+
+const { size = 28 } = Astro.props;
+const links = PROFILE.links.map((link) => ({
+	...link,
+	// Only web links open in a new tab; mailto: and in-site links stay in place.
+	external: /^https?:\/\//.test(link.href),
+}));
+---
+
+{
+	links.length > 0 && (
+		<ul class="social-links">
+			{links.map((link) => (
+				<li>
+					<a
+						href={link.href}
+						aria-label={link.label}
+						title={link.label}
+						target={link.external ? '_blank' : undefined}
+						rel={link.external ? 'noopener noreferrer' : undefined}
+					>
+						<Icon name={link.icon} size={size} />
+					</a>
+				</li>
+			))}
+		</ul>
+	)
+}
+
+<style>
+	.social-links {
+		display: flex;
+		gap: 1rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	a {
+		display: inline-flex;
+		color: var(--text-3);
+		transition: color 0.15s;
+	}
+
+	a:hover {
+		color: var(--text-1);
+	}
+</style>
