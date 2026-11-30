@@ -27,7 +27,10 @@ export const PROFILE: Profile = {
 	name: 'ans9971',
 	bio: '배우고 만든 것을 기록합니다.',
 	avatar: 'https://github.com/ans9971.png?size=256',
-	links: [{ label: 'GitHub', href: 'https://github.com/ans9971', icon: 'github' }],
+	links: [
+		{ label: 'GitHub', href: 'https://github.com/ans9971', icon: 'github' },
+		{ label: 'Email', href: 'mailto:ans9971@naver.com', icon: 'email' },
+	],
 };
 
 // localStorage key that remembers the visitor's light/dark choice.
