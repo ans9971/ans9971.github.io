@@ -1,22 +1,15 @@
-## 안녕하세요
+공부한 것과 직접 만든 것을 기록하는 블로그입니다.
 
-배우고 만든 것을 기록하는 공간입니다.
+요즘은 RAG를 공부하고 있습니다. FastAPI, Streamlit, LangChain 공식 문서를 읽으면서 정리한 내용과, 그걸 엮어서 만든 챗봇 이야기를 올리고 있습니다.
 
-> 이 페이지는 `src/content/about.md` 파일을 수정하면 바뀝니다. 아래 항목은 예시이니 본인 내용으로 바꿔 주세요.
+## 만든 것
 
-## 관심사
+- [문서 Q&A 챗봇](/posts/rag-chatbot-project/): 내 문서 폴더에 질문하면 문서를 근거로 답하고, 근거가 된 문단도 같이 보여 줍니다. FastAPI, Streamlit, Chroma, Gemini API로 만들었습니다.
+- 이 블로그: Astro로 만들고 GitHub Actions로 GitHub Pages에 배포합니다.
 
-- 요즘 공부하고 있는 주제
-- 앞으로 다뤄 보고 싶은 기술
+## 써 본 기술
 
-## 기술 스택
-
-- 주로 사용하는 언어와 프레임워크
-- 자주 쓰는 도구
-
-## 프로젝트
-
-- **프로젝트 이름** — 어떤 문제를 풀었는지 한 줄 설명
+Python, FastAPI, Streamlit, LangChain, Chroma, Astro
 
 ## 연락처
 
